@@ -54,6 +54,12 @@ main{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 64px}
 .tag.taken{opacity:.62}
 .tag.taken .ttl{text-decoration:line-through;text-decoration-color:var(--red)}
 .top{display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+.grip{appearance:none;border:0;background:transparent;color:var(--mut);cursor:grab;width:44px;height:36px;margin:-8px -10px -8px 0;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;touch-action:none;flex:none}
+.grip:hover{background:var(--bg);color:var(--ink)}
+.grip:active{cursor:grabbing}
+.drag-ghost{opacity:.35}
+.drag-chosen{box-shadow:0 12px 30px rgba(0,0,0,.18);transform:rotate(-1deg)}
+.hint{font-size:13px;color:var(--mut);width:100%}
 .ttl{font:700 19px/1.2 Fraunces,serif;letter-spacing:-.01em}
 .ttl a{text-decoration-color:var(--line);text-underline-offset:3px}
 .price{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -194,6 +200,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   <div class="acts"><button type="button" class="btn alt" data-close>Cancel</button><button class="btn">Save</button></div>
 </form></dialog>
 
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -243,14 +250,17 @@ function renderBar(){
   if(!S.owner||S.peek)h+=f.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${S.filter===k}">${l}</button>`).join('');
   h+=p.map(([k,l])=>`<button class="chip" data-p="${k}" aria-pressed="${S.price===k}">${l}</button>`).join('');
   h+='<span class="sp"></span>';
+  if(S.owner&&S.items.length>1)h+=`<span class="hint">${filtered()?'Clear the filters to drag items into a new order.':'Drag the dotted handle on any item to change the order.'}</span>`;
   if(S.owner)h+=`<button class="btn ghost" id="peek">${S.peek?"Hide what's been bought":"Peek at what's bought"}</button><button class="btn" id="add">Add an item</button>`;
   $('#bar').innerHTML=h;
 }
+const byOrder=(a,b)=>((a.order??Infinity)-(b.order??Infinity))||(a.pri||2)-(b.pri||2)||(a.created||0)-(b.created||0);
+const filtered=()=>S.price!=='any'||((!S.owner||S.peek)&&S.filter!=='all');
 function render(){
   renderBar();
   const show=!S.owner||S.peek;
   let items=S.items.filter(it=>!it.archived||(!S.owner&&claimsFor(it.id).some(c=>c.by===S.me)));
-  items.sort((a,b)=>(a.pri||2)-(b.pri||2)||(a.created||0)-(b.created||0));
+  items.sort(byOrder);
   const deals=items.filter(it=>it.dealEnds&&daysTo(it.dealEnds)>=0&&!(show&&isTaken(it))).sort((a,b)=>daysTo(a.dealEnds)-daysTo(b.dealEnds));
   $('#deals').innerHTML=deals.length?`<div class="deals"><h3>Deals ending soon</h3><ul>${deals.slice(0,4).map(it=>`<li><b>${esc(it.title)}</b>: ${esc(it.deal||'on sale')} <span class="small">(${esc(dueTxt(it.dealEnds))})</span></li>`).join('')}</ul></div>`:'';
   items=items.filter(priceOk);
@@ -282,8 +292,9 @@ function card(it){
       foot+=`<div class="cl"><button class="btn sm" data-claim="${esc(it.id)}" data-s="got">I'm getting this</button><button class="btn alt sm" data-claim="${esc(it.id)}" data-s="plan">Planning to</button><button class="btn ghost" data-claim="${esc(it.id)}" data-s="split">${splitOpen?'Join the split':'Split it?'}</button></div>`;
     }
   }
-  return `<article class="tag${taken?' taken':''}">
-    <div class="top"><span class="pri p${it.pri||2}">${PRI[it.pri||2]}</span>${taken?'<span class="badge">Taken</span>':''}</div>
+  const grip=S.owner&&!filtered()?`<button type="button" class="grip" aria-label="Drag to reorder" title="Drag to reorder"><svg width="14" height="20" viewBox="0 0 14 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r="1.8"/><circle cx="10" cy="4" r="1.8"/><circle cx="4" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="4" cy="16" r="1.8"/><circle cx="10" cy="16" r="1.8"/></svg></button>`:'';
+  return `<article class="tag${taken?' taken':''}" data-id="${esc(it.id)}">
+    <div class="top"><span class="pri p${it.pri||2}">${PRI[it.pri||2]}</span><span>${taken?'<span class="badge">Taken</span>':''}${grip}</span></div>
     <div class="top"><div class="ttl">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(it.title)}</a>`:esc(it.title)}</div><div class="price">${esc(money(it.price))}</div></div>
     ${meta.length?`<div class="meta">${meta.map(m=>`<span class="pill">${esc(m)}</span>`).join('')}</div>`:''}
     ${it.notes?`<p class="note">${esc(it.notes)}</p>`:''}
@@ -308,7 +319,7 @@ let editId=null;
 function openItem(it){editId=it?it.id:null;$('#fItemH').textContent=it?'Edit item':'Add to wishlist';const m={title:'title',url:'url',price:'price',pri:'pri',size:'size',color:'color',qty:'qty',notes:'notes',deal:'deal',code:'code',dend:'dealEnds'};for(const[k,f]of Object.entries(m))$('#i-'+k).value=it&&it[f]!=null?it[f]:(k==='pri'?'2':k==='qty'?'1':'');$('#i-multi').checked=!!(it&&it.multi);$('#dItem').showModal()}
 const PF=['tops','bottoms','shoes','other','colors','stores','skip','cards','extra'];
 document.addEventListener('click',e=>{if(e.target.matches('[data-close]'))e.target.closest('dialog').close()});
-$('#fItem').addEventListener('submit',async e=>{e.preventDefault();const d={title:V('#i-title'),url:V('#i-url'),price:num(V('#i-price')),pri:+$('#i-pri').value,size:V('#i-size'),color:V('#i-color'),qty:Math.max(1,parseInt($('#i-qty').value)||1),multi:$('#i-multi').checked,notes:V('#i-notes'),deal:V('#i-deal'),code:V('#i-code'),dealEnds:$('#i-dend').value||'',archived:false};if(!d.title)return;const id=editId||uid();const old=S.items.find(x=>x.id===id);d.created=old?old.created||Date.now():Date.now();$('#dItem').close();await w(()=>S.db.collection('wish').doc(id).set(d))});
+$('#fItem').addEventListener('submit',async e=>{e.preventDefault();const d={title:V('#i-title'),url:V('#i-url'),price:num(V('#i-price')),pri:+$('#i-pri').value,size:V('#i-size'),color:V('#i-color'),qty:Math.max(1,parseInt($('#i-qty').value)||1),multi:$('#i-multi').checked,notes:V('#i-notes'),deal:V('#i-deal'),code:V('#i-code'),dealEnds:$('#i-dend').value||'',archived:false};if(!d.title)return;const id=editId||uid();const old=S.items.find(x=>x.id===id);d.created=old?old.created||Date.now():Date.now();if(old&&old.order!=null)d.order=old.order;else if(!old&&S.items.some(x=>x.order!=null))d.order=Math.max(...S.items.map(x=>x.order??-1))+1;$('#dItem').close();await w(()=>S.db.collection('wish').doc(id).set(d))});
 $('#fProf').addEventListener('submit',async e=>{e.preventDefault();const d={...S.prof};for(const k of PF)d[k]=V('#p-'+k);$('#dProf').close();await w(()=>S.db.collection('meta').doc('profile').set(d))});
 $('#fName').addEventListener('submit',async e=>{e.preventDefault();const n=V('#n-name');if(!n)return;S.myName=n;ls.set('wl-name',n);$('#dName').close();$('#who').textContent='Claiming as '+n;const p=S.pending;S.pending=null;if(p)await doClaim(p.id,p.s)});
 async function doClaim(id,s){
@@ -338,6 +349,20 @@ document.addEventListener('click',async e=>{
 });
 
 /* boot */
+let sorter=null;
+function initSort(){
+  if(sorter||!S.owner||!window.Sortable)return;
+  sorter=Sortable.create($('#list'),{handle:'.grip',draggable:'.tag',animation:160,ghostClass:'drag-ghost',chosenClass:'drag-chosen',delay:0,
+    onEnd:async ev=>{
+      if(ev.oldIndex===ev.newIndex)return;
+      const visible=[...$('#list').querySelectorAll('.tag')].map(el=>el.dataset.id);
+      const rest=S.items.filter(x=>!visible.includes(x.id)).sort(byOrder).map(x=>x.id);
+      const ids=[...visible,...rest];
+      ids.forEach((id,i)=>{const it=S.items.find(x=>x.id===id);if(it)it.order=i});
+      const b=S.db.batch();ids.forEach((id,i)=>b.update(S.db.collection('wish').doc(id),{order:i}));
+      await w(()=>b.commit());
+    }});
+}
 function subscribe(){
   if(S.subs)return;S.subs=true;
   const timer=setTimeout(()=>msg("The list can't be reached right now. Check your connection and refresh.",true),10000);
@@ -360,7 +385,7 @@ else{
     $('#who').textContent=S.owner?'Signed in as the list owner':(S.myName?'Claiming as '+S.myName:'');
     $('#sub').textContent=S.owner?"Add what you'd love. Family and friends can mark what they're buying, and claims stay hidden from you unless you peek.":"Tap a link to see the exact item. When you buy something, mark it so nobody doubles up. It stays hidden from me.";
     if(S.owner&&u.displayName&&S.prof.ownerName!==u.displayName){S.db.collection('meta').doc('profile').set({ownerName:u.displayName},{merge:true}).catch(()=>{})}
-    subscribe();render();
+    subscribe();render();initSort();
   });
 }
 }
