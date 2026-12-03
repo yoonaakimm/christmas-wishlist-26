@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Change this to the Google email you'll sign in with
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email == "yoonakim0606@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+    function validClaim() {
+      let d = request.resource.data;
+      return d.by == request.auth.uid
+        && d.status in ['got', 'plan', 'split']
+        && d.name is string && d.name.size() <= 40
+        && d.note is string && d.note.size() <= 140;
+    }
+
+    // Your wishlist items and "Good to know": everyone reads, only you edit
+    match /wish/{id} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+    match /meta/{id} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    // Claims: anyone visiting can claim; each person can only change or undo their own
+    match /claims/{id} {
+      allow read: if true;
+      allow create: if request.auth != null && validClaim()
+        && id == request.resource.data.item + '~' + request.auth.uid;
+      allow update: if request.auth != null && resource.data.by == request.auth.uid && validClaim();
+      allow delete: if request.auth != null && (resource.data.by == request.auth.uid || isOwner());
+    }
+  }
+}

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Wishlist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday occasion: warm, festive, but a tool people actually use
+   IDEA a stack of gift tags tied to a pine-green ribbon band
+   PICTURE the list itself: tag-shaped cards with a punched hole, ribbon band with baubles above
+   COLOUR pine green band, white ground, cranberry for taken/must-have, gold for deals
+   TYPE Fraunces 700 titles + Figtree text
+   LAYOUT laptop: list left, "good to know" column right; phone: band, tabs, list, then good-to-know */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1712);--ink:light-dark(#18221d,#eaf1ec);--mut:light-dark(#5b6b62,#a3b5aa);--pine:light-dark(#12392b,#0f2e23);--pine2:light-dark(#1d5741,#1c4d3a);--card:light-dark(#f3f7f4,#13241c);--line:light-dark(#d9e3dc,#25392f);--red:light-dark(#b3122e,#ff6b80);--gold:light-dark(#8a5a00,#f2c46b);--goldbg:light-dark(#fff4da,#2c230f);--redbg:light-dark(#fde8eb,#3a1820);--field:light-dark(#ffffff,#0f1d17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+a{color:inherit}
+.band{background:var(--pine);color:#f4f8f5;padding:28px max(5vw,16px) 0;position:relative;overflow:hidden}
+.garland{position:absolute;left:0;right:0;top:0;height:64px;pointer-events:none}
+.hd{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;padding-top:40px}
+.hd h1{font-size:clamp(32px,5vw,50px);color:#fff}
+.hd p{margin:8px 0 0;color:#cfe3d7;max-width:56ch}
+.count{text-align:right;white-space:nowrap}
+.count b{display:block;font:700 clamp(40px,6vw,64px)/1 Fraunces,serif;color:#fff}
+.count span{color:#cfe3d7;font-size:14px}
+.tabs{max-width:1240px;margin:24px auto 0;display:flex;gap:4px;flex-wrap:wrap}
+.tab{appearance:none;border:0;background:transparent;color:#cfe3d7;font:600 15px Figtree,sans-serif;padding:12px 18px;border-radius:12px 12px 0 0;cursor:pointer;min-height:44px}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tab:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 64px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.chip{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px Figtree,sans-serif;padding:8px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{background:var(--pine2);border-color:var(--pine2);color:#fff}
+.btn{appearance:none;border:0;background:var(--red);color:#fff;font:600 15px Figtree,sans-serif;padding:10px 18px;border-radius:10px;cursor:pointer;min-height:44px}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{min-height:38px;padding:7px 12px;font-size:14px}
+.btn.ghost{background:transparent;color:var(--mut);border:0;padding:7px 8px;min-height:38px;font-size:14px}
+.btn:hover{filter:brightness(1.08)}
+.sp{flex:1}
+.deals{background:var(--goldbg);border-radius:14px;padding:14px 16px;margin-bottom:18px}
+.deals h3{font-size:18px;margin-bottom:6px;color:var(--gold)}
+.deals li{margin:2px 0}
+.deals ul{margin:0;padding-left:18px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.tag{position:relative;background:var(--card);border:1px solid var(--line);border-radius:6px 16px 16px 6px;padding:18px 18px 16px 34px;display:flex;flex-direction:column;gap:8px}
+.tag::before{content:"";position:absolute;left:12px;top:22px;width:10px;height:10px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 2px var(--line)}
+.tag.taken{opacity:.62}
+.tag.taken .ttl{text-decoration:line-through;text-decoration-color:var(--red)}
+.top{display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+.ttl{font:700 19px/1.2 Fraunces,serif;letter-spacing:-.01em}
+.ttl a{text-decoration-color:var(--line);text-underline-offset:3px}
+.price{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pri{font-size:13px;font-weight:600;color:var(--mut)}
+.pri.p1{color:var(--red)}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:13px;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.note{font-size:15px;color:var(--mut);margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.deal{background:var(--goldbg);color:var(--gold);border-radius:10px;padding:8px 10px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.code{font-weight:700;letter-spacing:.02em;background:var(--field);border:1px dashed var(--gold);padding:2px 8px;border-radius:6px;cursor:pointer;color:var(--gold)}
+.claims{border-top:1px dashed var(--line);padding-top:10px;margin-top:auto;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.cl{display:flex;gap:6px;flex-wrap:wrap}
+.who{color:var(--ink)}
+.who b{color:var(--red)}
+.badge{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--red);padding:2px 8px;border-radius:6px}
+.side{display:flex;flex-direction:column;gap:16px;position:sticky;top:16px}
+@media(max-width:900px){.side{position:static}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.panel h2{font-size:22px;margin-bottom:10px}
+dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;font-size:15px}
+dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:32px;text-align:center;color:var(--mut)}
+.empty h3{color:var(--ink);font-size:22px;margin-bottom:8px}
+.msg{padding:10px 14px;border-radius:10px;background:var(--redbg);color:var(--ink);margin-bottom:14px;font-size:15px}
+.msg.info{background:var(--card)}
+.small{font-size:13px;color:var(--mut)}
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(5,20,14,.55)}
+form.f{padding:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+form.f h2{grid-column:1/-1;font-size:26px}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.full{grid-column:1/-1}
+.fl input,.fl select,.fl textarea{font:16px Figtree,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);min-height:44px;width:100%}
+.fl textarea{min-height:76px;resize:vertical}
+.chk{flex-direction:row;align-items:center;gap:8px;font-weight:500}
+.chk input{width:20px;height:20px;min-height:0}
+.acts{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+@media(max-width:520px){form.f{grid-template-columns:minmax(0,1fr)}.count{text-align:left}}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font:700 28px/1.1 Fraunces,serif;white-space:nowrap}
+.stat span{font-size:14px;color:var(--mut)}
+.person{margin-bottom:22px}
+.ph{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding-bottom:8px;border-bottom:2px solid var(--pine2);margin-bottom:6px}
+.ph h3{font-size:22px}
+.meter{flex:1 1 160px;height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--pine2)}
+.meter i.over{background:var(--red)}
+.bud{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.bud input{width:90px;font:15px Figtree,sans-serif;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.st{font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--card);white-space:nowrap}
+.st.bought,.st.wrapped,.st.given{background:var(--pine2);color:#fff}
+.good{color:var(--pine2);font-weight:700}
+:root[data-theme=dark] .good{color:#7fd4a8}
+.lock{font-size:14px;color:var(--mut);margin:0 0 16px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.bauble{animation:sway 4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+</style>
+</head>
+<body>
+<header class="band">
+  <svg class="garland" id="garland" aria-hidden="true"></svg>
+  <div class="hd" style="padding-bottom:28px">
+    <div>
+      <h1 id="title">Christmas wishlist</h1>
+      <p id="sub">Tap a link to see the exact item. When you buy something, mark it so nobody doubles up. It stays hidden from me.</p>
+    </div>
+    <div class="count"><b id="days">–</b><span id="dayl">days to Christmas</span></div>
+  </div>
+</header>
+
+<main>
+  <div id="status"></div>
+  <section class="wrap">
+    <div>
+      <div class="bar" id="bar"></div>
+      <div id="deals"></div>
+      <div class="list" id="list"><div class="empty" style="grid-column:1/-1"><p>Loading the list…</p></div></div>
+    </div>
+    <aside class="side">
+      <div class="panel">
+        <h2>Good to know</h2>
+        <div id="gtkbody"><p class="small">Loading…</p></div>
+      </div>
+      <div class="panel">
+        <h2>How this works</h2>
+        <p class="small" style="margin:0">Pick something, then press <b>I'm getting this</b> or <b>Planning to</b>. Everyone else sees it's taken, and the person whose list this is doesn't. Want to go in on a bigger gift? Choose <b>Split it?</b> and others can join. No account needed. Your claims are remembered on this device.</p>
+      </div>
+    </aside>
+  </section>
+</main>
+<footer style="max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+  <span class="small" id="who"></span><span class="sp"></span>
+  <button class="btn ghost" id="ownerBtn">List owner? Sign in</button>
+</footer>
+
+<dialog id="dName"><form class="f" id="fName">
+  <h2>What's your name?</h2>
+  <p class="small full" style="margin:0">So everyone knows who's getting what. You only need to do this once on this device.</p>
+  <label class="fl full">Your name<input id="n-name" required maxlength="40" placeholder="Aunt Jo" autocomplete="given-name"></label>
+  <div class="acts"><button type="button" class="btn alt" data-close>Cancel</button><button class="btn">Continue</button></div>
+</form></dialog>
+
+<dialog id="dItem"><form class="f" id="fItem">
+  <h2 id="fItemH">Add to wishlist</h2>
+  <label class="fl full">What is it?<input id="i-title" required maxlength="140" placeholder="Merino crewneck sweater"></label>
+  <label class="fl full">Link<input id="i-url" type="url" placeholder="https://…"></label>
+  <label class="fl">Price ($)<input id="i-price" type="number" min="0" step="0.01" inputmode="decimal"></label>
+  <label class="fl">How much I want it<select id="i-pri"><option value="1">Must-have</option><option value="2" selected>Would love</option><option value="3">Nice to have</option></select></label>
+  <label class="fl">Size<input id="i-size" maxlength="40" placeholder="M, 8.5, 32x30"></label>
+  <label class="fl">Color / style<input id="i-color" maxlength="60" placeholder="Forest green"></label>
+  <label class="fl">How many<input id="i-qty" type="number" min="1" step="1" value="1"></label>
+  <label class="fl chk" style="align-self:end"><input type="checkbox" id="i-multi"> Happy to get several (e.g. books)</label>
+  <label class="fl full">Notes<textarea id="i-notes" maxlength="600" placeholder="Any brand is fine, but no wool blends. Runs small, size up."></textarea></label>
+  <label class="fl full">Deal or sale<input id="i-deal" maxlength="140" placeholder="25% off sitewide through the weekend"></label>
+  <label class="fl">Promo code<input id="i-code" maxlength="40"></label>
+  <label class="fl">Deal ends<input id="i-dend" type="date"></label>
+  <div class="acts"><button type="button" class="btn alt" data-close>Cancel</button><button class="btn">Save</button></div>
+</form></dialog>
+
+<dialog id="dProf"><form class="f" id="fProf">
+  <h2>Good to know</h2>
+  <label class="fl">Tops<input id="p-tops" maxlength="40"></label>
+  <label class="fl">Bottoms<input id="p-bottoms" maxlength="40"></label>
+  <label class="fl">Shoes<input id="p-shoes" maxlength="40"></label>
+  <label class="fl">Other sizes<input id="p-other" maxlength="80" placeholder="Ring 6, hat S/M"></label>
+  <label class="fl full">Colors I like<input id="p-colors" maxlength="120"></label>
+  <label class="fl full">Stores &amp; brands I love<input id="p-stores" maxlength="200"></label>
+  <label class="fl full">Please skip<input id="p-skip" maxlength="200" placeholder="Candles, scented lotions, more mugs"></label>
+  <label class="fl full">Gift cards / experiences<input id="p-cards" maxlength="200"></label>
+  <label class="fl full">Anything else<textarea id="p-extra" maxlength="600"></textarea></label>
+  <div class="acts"><button type="button" class="btn alt" data-close>Cancel</button><button class="btn">Save</button></div>
+</form></dialog>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ====== SETUP: paste your Firebase web config and your Google email here ====== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDt-TVLpv7j_oDNokxhq-oUv6mIBJ9hlAY",
+  authDomain: "christmas-wishlist-26.firebaseapp.com",
+  projectId: "christmas-wishlist-26",
+  storageBucket: "christmas-wishlist-26.firebasestorage.app",
+  messagingSenderId: "68285972607",
+  appId: "1:68285972607:web:453bc9fcae2de76eb3ff4a"
+};
+const OWNER_EMAIL = "yoonakim0606@gmail.com";
+/* ============================================================================ */
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
+const money=n=>(n===''||n==null||isNaN(n))?'':'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:Number(n)%1?2:0,maximumFractionDigits:2});
+const num=v=>v===''||v==null?null:Number(v);
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const daysTo=s=>{const d=pd(s);return d?Math.round((d-today())/864e5):null};
+const fmtD=s=>{const d=pd(s);return d?d.toLocaleDateString('en-US',{month:'short',day:'numeric'}):''};
+const dueTxt=s=>{const n=daysTo(s);if(n==null)return'';if(n<0)return'ended';if(n===0)return'ends today';if(n===1)return'ends tomorrow';return'ends '+fmtD(s)+' · '+n+' days'};
+const first=n=>String(n||'').trim().split(/\s+/)[0];
+const PRI={1:'Must-have',2:'Would love',3:'Nice to have'};
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const S={db:null,auth:null,me:null,owner:false,items:[],claims:[],prof:{},filter:'all',price:'any',peek:ls.get('wl-peek')==='1',myName:ls.get('wl-name')||'',pending:null,subs:false};
+
+/* countdown + garland */
+{const t=today();let x=new Date(t.getFullYear(),11,25);if(t>x)x=new Date(t.getFullYear()+1,11,25);const n=Math.round((x-t)/864e5);$('#days').textContent=n===0?'Today!':n;$('#dayl').textContent=n===0?'Merry Christmas':n===1?'day to Christmas':'days to Christmas'}
+const g=$('#garland');
+const drawG=()=>{const W=g.clientWidth,n=Math.max(6,Math.floor(W/90));const cols=['#b3122e','#e3b04b','#f4f8f5','#c8384f','#e3b04b'];let p=`<path d="M0 6 ${Array.from({length:n+1},(_,i)=>`Q ${(i-.5)*W/n} 30 ${i*W/n} 6`).join(' ')}" fill="none" stroke="#2f7a5a" stroke-width="3"/>`;for(let i=0;i<n;i++){const x=(i+.5)*W/n,y=18,r=7+(i%3)*2,c=cols[i%cols.length];p+=`<g class="bauble" style="animation-delay:${-(i*.7)}s"><line x1="${x}" y1="${y}" x2="${x}" y2="${y+10+(i%2)*8}" stroke="#2f7a5a" stroke-width="1.5"/><rect x="${x-3}" y="${y+8+(i%2)*8}" width="6" height="5" rx="1" fill="#c9a24a"/><circle cx="${x}" cy="${y+18+(i%2)*8+r}" r="${r}" fill="${c}"/><circle cx="${x-r/3}" cy="${y+18+(i%2)*8+r*.6}" r="${r/3.5}" fill="#fff" opacity=".55"/></g>`}g.innerHTML=p};
+const roG=new ResizeObserver(drawG);roG.observe(g);
+
+const msg=(t,info)=>{$('#status').innerHTML=t?`<div class="msg${info?' info':''}">${t}</div>`:''};
+const nm=c=>c.by===S.me?'You':(first(c.name)||'Someone');
+
+function claimsFor(id){return S.claims.filter(c=>c.item===id)}
+function isTaken(it){if(it.multi)return false;return claimsFor(it.id).filter(c=>c.status!=='split').length>=(it.qty||1)}
+function priceOk(it){const v=it.price;if(S.price==='any')return true;if(v==null)return false;if(S.price==='25')return v<25;if(S.price==='75')return v>=25&&v<=75;return v>75}
+function renderBar(){
+  const f=[['all','Everything'],['open','Still available'],['taken','Taken']],p=[['any','Any price'],['25','Under $25'],['75','$25–75'],['big','$75+']];
+  let h='';
+  if(!S.owner||S.peek)h+=f.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${S.filter===k}">${l}</button>`).join('');
+  h+=p.map(([k,l])=>`<button class="chip" data-p="${k}" aria-pressed="${S.price===k}">${l}</button>`).join('');
+  h+='<span class="sp"></span>';
+  if(S.owner)h+=`<button class="btn ghost" id="peek">${S.peek?"Hide what's been bought":"Peek at what's bought"}</button><button class="btn" id="add">Add an item</button>`;
+  $('#bar').innerHTML=h;
+}
+function render(){
+  renderBar();
+  const show=!S.owner||S.peek;
+  let items=S.items.filter(it=>!it.archived||(!S.owner&&claimsFor(it.id).some(c=>c.by===S.me)));
+  items.sort((a,b)=>(a.pri||2)-(b.pri||2)||(a.created||0)-(b.created||0));
+  const deals=items.filter(it=>it.dealEnds&&daysTo(it.dealEnds)>=0&&!(show&&isTaken(it))).sort((a,b)=>daysTo(a.dealEnds)-daysTo(b.dealEnds));
+  $('#deals').innerHTML=deals.length?`<div class="deals"><h3>Deals ending soon</h3><ul>${deals.slice(0,4).map(it=>`<li><b>${esc(it.title)}</b>: ${esc(it.deal||'on sale')} <span class="small">(${esc(dueTxt(it.dealEnds))})</span></li>`).join('')}</ul></div>`:'';
+  items=items.filter(priceOk);
+  if(show&&S.filter==='open')items=items.filter(it=>!isTaken(it));
+  if(show&&S.filter==='taken')items=items.filter(isTaken);
+  if(!S.items.length)$('#list').innerHTML=S.owner?`<div class="empty" style="grid-column:1/-1"><h3>Your list is empty</h3><p>Add your first item. A link, a size and a note go a long way.</p><button class="btn" data-add>Add an item</button></div>`:`<div class="empty" style="grid-column:1/-1"><h3>Nothing here yet</h3><p>Check back soon. Items will show up here as they're added.</p></div>`;
+  else if(!items.length)$('#list').innerHTML=`<div class="empty" style="grid-column:1/-1"><p>Nothing matches these filters.</p></div>`;
+  else $('#list').innerHTML=items.map(card).join('');
+  renderGTK();
+}
+function card(it){
+  const show=!S.owner||S.peek,cl=claimsFor(it.id),taken=show&&isTaken(it),u=safe(it.url),mine=cl.find(c=>c.by===S.me);
+  const meta=[];if(it.size)meta.push('Size '+it.size);if(it.color)meta.push(it.color);if(it.multi)meta.push('More than one is great');else if((it.qty||1)>1)meta.push('Wants '+it.qty);
+  let deal='';
+  if(it.deal||it.code){const d=it.dealEnds?dueTxt(it.dealEnds):'';deal=`<div class="deal"><span>${esc(it.deal||'Promo code')}</span>${it.code?`<button type="button" class="code" data-copy="${esc(it.code)}" title="Copy code">${esc(it.code)}</button>`:''}${d?`<span>${esc(d)}</span>`:''}</div>`}
+  let foot='';
+  if(S.owner){
+    if(S.peek&&cl.length)foot+=cl.map(c=>`<div class="who">${esc(nm(c))} ${c.status==='got'?'got this':c.status==='plan'?'is planning to':'wants to split'}</div>`).join('');
+    foot+=`<div class="cl"><button class="btn alt sm" data-edit="${esc(it.id)}">Edit</button><button class="btn ghost" data-del="${esc(it.id)}">Remove</button></div>`;
+  }else{
+    const others=cl.filter(c=>c.by!==S.me);
+    foot+=others.map(c=>`<div class="who"><b>${esc(nm(c))}</b> ${c.status==='got'?'is getting this':c.status==='plan'?'is planning to get this':'wants to split this. Want to chip in?'}${c.note?` <span class="small">“${esc(c.note)}”</span>`:''}</div>`).join('');
+    if(it.archived)foot+=`<div class="small">Removed from the list after you claimed it. Your claim still counts.</div>`;
+    if(mine){
+      const lbl={got:"You're getting this",plan:"You're planning to get this",split:"You're open to splitting this"}[mine.status];
+      foot+=`<div class="who"><b>${lbl}</b></div><div class="cl">${mine.status!=='got'?`<button class="btn sm" data-claim="${esc(it.id)}" data-s="got">Bought it</button>`:''}<button class="btn ghost" data-note="${esc(it.id)}">Add a note</button><button class="btn ghost" data-unclaim="${esc(it.id)}">Undo</button></div>`;
+    }else if(!taken){
+      const splitOpen=others.some(c=>c.status==='split');
+      foot+=`<div class="cl"><button class="btn sm" data-claim="${esc(it.id)}" data-s="got">I'm getting this</button><button class="btn alt sm" data-claim="${esc(it.id)}" data-s="plan">Planning to</button><button class="btn ghost" data-claim="${esc(it.id)}" data-s="split">${splitOpen?'Join the split':'Split it?'}</button></div>`;
+    }
+  }
+  return `<article class="tag${taken?' taken':''}">
+    <div class="top"><span class="pri p${it.pri||2}">${PRI[it.pri||2]}</span>${taken?'<span class="badge">Taken</span>':''}</div>
+    <div class="top"><div class="ttl">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(it.title)}</a>`:esc(it.title)}</div><div class="price">${esc(money(it.price))}</div></div>
+    ${meta.length?`<div class="meta">${meta.map(m=>`<span class="pill">${esc(m)}</span>`).join('')}</div>`:''}
+    ${it.notes?`<p class="note">${esc(it.notes)}</p>`:''}
+    ${deal}
+    <div class="claims">${foot}</div>
+  </article>`;
+}
+function renderGTK(){
+  const p=S.prof||{};const rows=[['Tops',p.tops],['Bottoms',p.bottoms],['Shoes',p.shoes],['Other',p.other],['Colors',p.colors],['Loves',p.stores],['Please skip',p.skip],['Gift cards',p.cards]].filter(r=>r[1]);
+  let h=rows.length?`<dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:`<p class="small" style="margin:0">${S.owner?'Add your sizes, favorite colors, stores you love and things to skip, so people can shop off-list too.':'Sizes and favorites will show up here.'}</p>`;
+  if(p.extra)h+=`<p class="note" style="margin-top:10px">${esc(p.extra)}</p>`;
+  if(S.owner)h+=`<p style="margin:12px 0 0"><button class="btn alt sm" id="editProf">Edit</button></p>`;
+  $('#gtkbody').innerHTML=h;
+  const n=first(p.ownerName);const t=n?n+"'s Christmas wishlist":'Christmas wishlist';$('#title').textContent=t;document.title=t;
+}
+
+/* writes */
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+async function w(fn){try{await fn()}catch(err){const c=err&&err.code;msg(c==='permission-denied'?"That change isn't allowed. If you're the list owner, sign in first.":"That didn't save. Check your connection and try again.")}}
+const V=id=>$(id).value.trim();
+let editId=null;
+function openItem(it){editId=it?it.id:null;$('#fItemH').textContent=it?'Edit item':'Add to wishlist';const m={title:'title',url:'url',price:'price',pri:'pri',size:'size',color:'color',qty:'qty',notes:'notes',deal:'deal',code:'code',dend:'dealEnds'};for(const[k,f]of Object.entries(m))$('#i-'+k).value=it&&it[f]!=null?it[f]:(k==='pri'?'2':k==='qty'?'1':'');$('#i-multi').checked=!!(it&&it.multi);$('#dItem').showModal()}
+const PF=['tops','bottoms','shoes','other','colors','stores','skip','cards','extra'];
+document.addEventListener('click',e=>{if(e.target.matches('[data-close]'))e.target.closest('dialog').close()});
+$('#fItem').addEventListener('submit',async e=>{e.preventDefault();const d={title:V('#i-title'),url:V('#i-url'),price:num(V('#i-price')),pri:+$('#i-pri').value,size:V('#i-size'),color:V('#i-color'),qty:Math.max(1,parseInt($('#i-qty').value)||1),multi:$('#i-multi').checked,notes:V('#i-notes'),deal:V('#i-deal'),code:V('#i-code'),dealEnds:$('#i-dend').value||'',archived:false};if(!d.title)return;const id=editId||uid();const old=S.items.find(x=>x.id===id);d.created=old?old.created||Date.now():Date.now();$('#dItem').close();await w(()=>S.db.collection('wish').doc(id).set(d))});
+$('#fProf').addEventListener('submit',async e=>{e.preventDefault();const d={...S.prof};for(const k of PF)d[k]=V('#p-'+k);$('#dProf').close();await w(()=>S.db.collection('meta').doc('profile').set(d))});
+$('#fName').addEventListener('submit',async e=>{e.preventDefault();const n=V('#n-name');if(!n)return;S.myName=n;ls.set('wl-name',n);$('#dName').close();$('#who').textContent='Claiming as '+n;const p=S.pending;S.pending=null;if(p)await doClaim(p.id,p.s)});
+async function doClaim(id,s){
+  if(!S.me)return msg("Still connecting. Try again in a moment.",true);
+  if(!S.myName){S.pending={id,s};$('#n-name').value='';return $('#dName').showModal()}
+  const ex=S.claims.find(c=>c.item===id&&c.by===S.me);
+  await w(()=>S.db.collection('claims').doc(id+'~'+S.me).set({item:id,by:S.me,name:S.myName,status:s,note:ex?ex.note||'':'',at:Date.now()}));
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;const D=t.dataset;
+  if(t.id==='ownerBtn'){
+    if(S.owner){await S.auth.signOut();return}
+    try{await S.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(err){if(err&&err.code!=='auth/popup-closed-by-user')msg("Sign-in didn't work. Try again, or check that this site's address is in Firebase's authorized domains.")}
+    return}
+  if(t.id==='add'||D.add!=null)return openItem(null);
+  if(t.id==='peek'){S.peek=!S.peek;ls.set('wl-peek',S.peek?'1':'0');return render()}
+  if(t.id==='editProf'){const p=S.prof||{};for(const k of PF)$('#p-'+k).value=p[k]||'';return $('#dProf').showModal()}
+  if(D.f){S.filter=D.f;return render()}
+  if(D.p){S.price=D.p;return render()}
+  if(D.copy){try{await navigator.clipboard.writeText(D.copy);const o=t.textContent;t.textContent='Copied';setTimeout(()=>t.textContent=o,1200)}catch(_){}return}
+  if(D.edit)return openItem(S.items.find(x=>x.id===D.edit));
+  if(D.del){const it=S.items.find(x=>x.id===D.del);if(!it)return;if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Tap again to remove';setTimeout(()=>{t.dataset.sure='';t.textContent='Remove'},3000);return}
+    if(claimsFor(it.id).length)await w(()=>S.db.collection('wish').doc(it.id).update({archived:true}));else await w(()=>S.db.collection('wish').doc(it.id).delete());return}
+  if(D.claim)return doClaim(D.claim,D.s);
+  if(D.unclaim)return w(()=>S.db.collection('claims').doc(D.unclaim+'~'+S.me).delete());
+  if(D.note){const c=S.claims.find(x=>x.item===D.note&&x.by===S.me);if(!c)return;const box=t.closest('.claims');if(box.querySelector('.nf'))return;const f=document.createElement('form');f.className='nf cl';f.innerHTML=`<input style="flex:1 1 160px;font:15px Figtree,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)" maxlength="140" aria-label="Note for other gifters" placeholder="Note for other gifters"><button class="btn sm">Save</button>`;f.querySelector('input').value=c.note||'';box.appendChild(f);f.querySelector('input').focus();f.addEventListener('submit',async ev=>{ev.preventDefault();const v=f.querySelector('input').value.trim();await w(()=>S.db.collection('claims').doc(D.note+'~'+S.me).update({note:v}))});return}
+});
+
+/* boot */
+function subscribe(){
+  if(S.subs)return;S.subs=true;
+  const timer=setTimeout(()=>msg("The list can't be reached right now. Check your connection and refresh.",true),10000);
+  const ok=()=>{clearTimeout(timer)};
+  const err=()=>{clearTimeout(timer);msg("The list couldn't load. Refresh to try again.")};
+  S.db.collection('wish').onSnapshot(s=>{ok();S.items=s.docs.map(d=>({id:d.id,...d.data()}));render()},err);
+  S.db.collection('claims').onSnapshot(s=>{S.claims=s.docs.map(d=>({id:d.id,...d.data()}));render()},err);
+  S.db.collection('meta').doc('profile').onSnapshot(s=>{S.prof=s.exists?s.data():{};render()},err);
+}
+if(FIREBASE_CONFIG.apiKey.startsWith('PASTE')){msg('This page needs its Firebase settings. Open index.html and paste your Firebase config and email at the top of the last script.');$('#list').innerHTML='';$('#gtkbody').innerHTML='';}
+else{
+  firebase.initializeApp(FIREBASE_CONFIG);
+  S.auth=firebase.auth();S.db=firebase.firestore();
+  S.auth.onAuthStateChanged(async u=>{
+    if(!u){try{await S.auth.signInAnonymously()}catch(e){msg("Couldn't connect. Refresh to try again.")}return}
+    S.me=u.uid;
+    S.owner=!u.isAnonymous&&!!u.email&&u.email.toLowerCase()===OWNER_EMAIL.toLowerCase();
+    if(!u.isAnonymous&&!S.owner){msg("That Google account isn't the list owner, so you're browsing as a guest.",true);await S.auth.signOut();return}
+    $('#ownerBtn').textContent=S.owner?'Sign out':'List owner? Sign in';
+    $('#who').textContent=S.owner?'Signed in as the list owner':(S.myName?'Claiming as '+S.myName:'');
+    $('#sub').textContent=S.owner?"Add what you'd love. Family and friends can mark what they're buying, and claims stay hidden from you unless you peek.":"Tap a link to see the exact item. When you buy something, mark it so nobody doubles up. It stays hidden from me.";
+    if(S.owner&&u.displayName&&S.prof.ownerName!==u.displayName){S.db.collection('meta').doc('profile').set({ownerName:u.displayName},{merge:true}).catch(()=>{})}
+    subscribe();render();
+  });
+}
+}
+</script>
+</body>
+</html>
