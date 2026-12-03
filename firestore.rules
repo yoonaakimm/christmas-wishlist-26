@@ -33,5 +33,11 @@ service cloud.firestore {
       allow update: if request.auth != null && resource.data.by == request.auth.uid && validClaim();
       allow delete: if request.auth != null && (resource.data.by == request.auth.uid || isOwner());
     }
+
+    // Private gift tracker: only you can edit it; the evening price check can read it with the secret key
+    match /vault/{key}/{doc=**} {
+      allow read: if key == "YOUR_SECRET_KEY" || isOwner();
+      allow write: if isOwner() && key == "YOUR_SECRET_KEY";
+    }
   }
 }
