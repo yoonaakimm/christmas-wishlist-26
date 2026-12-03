@@ -131,7 +131,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   <div class="hd" style="padding-bottom:28px">
     <div>
       <h1 id="title">Christmas wishlist</h1>
-      <p id="sub">Hi! Here are a few things I've had my eye on 🎄 No pressure at all, I'm truly grateful for anything (and for you!). If you do grab something from here, mark it so nobody doubles up. Don't worry, I can't see what's been claimed!</p>
+      <p id="sub">Here are a few things I've had my eye on. Just ideas, never expectations. If you do get something from here, mark it so nobody doubles up. Don't worry, I can't see what's been claimed.</p>
     </div>
     <div class="count"><b id="days">–</b><span id="dayl">days to Christmas</span></div>
   </div>
@@ -383,7 +383,7 @@ else{
     if(!u.isAnonymous&&!S.owner){msg("That Google account isn't the list owner, so you're browsing as a guest.",true);await S.auth.signOut();return}
     $('#ownerBtn').textContent=S.owner?'Sign out':'List owner? Sign in';
     $('#who').textContent=S.owner?'Signed in as the list owner':(S.myName?'Claiming as '+S.myName:'');
-    $('#sub').textContent=S.owner?"Add what you'd love. Family and friends can mark what they're buying, and claims stay hidden from you unless you peek.":"Hi! Here are a few things I've had my eye on 🎄 No pressure at all, I'm truly grateful for anything (and for you!). If you do grab something from here, mark it so nobody doubles up. Don't worry, I can't see what's been claimed!";
+    $('#sub').textContent=S.owner?"Add what you'd love. Family and friends can mark what they're buying, and claims stay hidden from you unless you peek.":"Here are a few things I've had my eye on. Just ideas, never expectations. If you do get something from here, mark it so nobody doubles up. Don't worry, I can't see what's been claimed.";
     if(S.owner&&u.displayName&&S.prof.ownerName!==u.displayName){S.db.collection('meta').doc('profile').set({ownerName:u.displayName},{merge:true}).catch(()=>{})}
     subscribe();render();initSort();
   });
