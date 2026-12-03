@@ -21,7 +21,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans
 h1,h2,h3{font-family:Fraunces,Georgia,serif;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
 a{color:inherit}
 .band{background:var(--pine);color:#f4f8f5;padding:28px max(5vw,16px) 0;position:relative;overflow:hidden}
-.garland{position:absolute;left:0;right:0;top:0;height:64px;pointer-events:none}
+.garland{position:absolute;left:0;top:0;width:100%;height:64px;pointer-events:none}
 .hd{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;padding-top:40px}
 .hd h1{font-size:clamp(32px,5vw,50px);color:#fff}
 .hd p{margin:8px 0 0;color:#cfe3d7;max-width:56ch}
@@ -228,8 +228,8 @@ const S={db:null,auth:null,me:null,owner:false,items:[],claims:[],prof:{},filter
 /* countdown + garland */
 {const t=today();let x=new Date(t.getFullYear(),11,25);if(t>x)x=new Date(t.getFullYear()+1,11,25);const n=Math.round((x-t)/864e5);$('#days').textContent=n===0?'Today!':n;$('#dayl').textContent=n===0?'Merry Christmas':n===1?'day to Christmas':'days to Christmas'}
 const g=$('#garland');
-const drawG=()=>{const W=g.clientWidth,n=Math.max(6,Math.floor(W/90));const cols=['#b3122e','#e3b04b','#f4f8f5','#c8384f','#e3b04b'];let p=`<path d="M0 6 ${Array.from({length:n+1},(_,i)=>`Q ${(i-.5)*W/n} 30 ${i*W/n} 6`).join(' ')}" fill="none" stroke="#2f7a5a" stroke-width="3"/>`;for(let i=0;i<n;i++){const x=(i+.5)*W/n,y=18,r=7+(i%3)*2,c=cols[i%cols.length];p+=`<g class="bauble" style="animation-delay:${-(i*.7)}s"><line x1="${x}" y1="${y}" x2="${x}" y2="${y+10+(i%2)*8}" stroke="#2f7a5a" stroke-width="1.5"/><rect x="${x-3}" y="${y+8+(i%2)*8}" width="6" height="5" rx="1" fill="#c9a24a"/><circle cx="${x}" cy="${y+18+(i%2)*8+r}" r="${r}" fill="${c}"/><circle cx="${x-r/3}" cy="${y+18+(i%2)*8+r*.6}" r="${r/3.5}" fill="#fff" opacity=".55"/></g>`}g.innerHTML=p};
-const roG=new ResizeObserver(drawG);roG.observe(g);
+const drawG=()=>{const W=g.parentElement.getBoundingClientRect().width;if(!W)return;g.setAttribute('width',W);g.setAttribute('height',64);const n=Math.max(6,Math.floor(W/90));const cols=['#b3122e','#e3b04b','#f4f8f5','#c8384f','#e3b04b'];let p=`<path d="M0 6 ${Array.from({length:n+1},(_,i)=>`Q ${(i-.5)*W/n} 30 ${i*W/n} 6`).join(' ')}" fill="none" stroke="#2f7a5a" stroke-width="3"/>`;for(let i=0;i<n;i++){const x=(i+.5)*W/n,y=18,r=7+(i%3)*2,c=cols[i%cols.length];p+=`<g class="bauble" style="animation-delay:${-(i*.7)}s"><line x1="${x}" y1="${y}" x2="${x}" y2="${y+10+(i%2)*8}" stroke="#2f7a5a" stroke-width="1.5"/><rect x="${x-3}" y="${y+8+(i%2)*8}" width="6" height="5" rx="1" fill="#c9a24a"/><circle cx="${x}" cy="${y+18+(i%2)*8+r}" r="${r}" fill="${c}"/><circle cx="${x-r/3}" cy="${y+18+(i%2)*8+r*.6}" r="${r/3.5}" fill="#fff" opacity=".55"/></g>`}g.innerHTML=p};
+const roG=new ResizeObserver(drawG);roG.observe(g.parentElement);
 
 const msg=(t,info)=>{$('#status').innerHTML=t?`<div class="msg${info?' info':''}">${t}</div>`:''};
 const nm=c=>c.by===S.me?'You':(first(c.name)||'Someone');
